@@ -26,6 +26,7 @@ for (const file of files) {
   const source = readFileSync(file, "utf8");
   if (!source.includes("registering as cross-request invocation leader")) continue;
   const next = source.replace(pattern, (_, name) => `let ${name}=!0;`);
+  // No match is fine only if an earlier run already patched this chunk.
   if (next === source && !/let [\w$]+=!0;try\{for\(;void 0===/.test(source)) {
     console.error(`Found the dedupe code but not the expected shape in ${file}`);
     process.exit(1);
