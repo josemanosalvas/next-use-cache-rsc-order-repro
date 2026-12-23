@@ -1,6 +1,6 @@
 # `"use cache"` shared across concurrent requests changes the prerendered RSC row order
 
-When pages that share a `"use cache"` component regenerate at the same time, a page's stored `_full.segment.rsc` holds the same rows as when it regenerates alone, but in a different order. The content is identical. Byte-level dedup of ISR output, such as Vercel skipping writes of unchanged files, then stores every such regeneration as a change.
+When pages that share a `"use cache"` component regenerate at the same time, a page's stored `_full.segment.rsc` holds the same rows as when it regenerates alone, but in a different order. The content is identical. Anything that compares ISR output byte for byte, such as Vercel [skipping writes of unchanged files](https://vercel.com/docs/incremental-static-regeneration/limits-and-pricing#optimizing-isr-reads-and-writes), then treats every such regeneration as a change.
 
 Reproduced with `next` 16.4.5, 16.5.0 and 16.6.0-canary.2, `react` 19.3.1, `cacheComponents: true` and `partialPrefetching: true`, on `next start` (Node 26, macOS).
 
