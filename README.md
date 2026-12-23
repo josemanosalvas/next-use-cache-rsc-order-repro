@@ -17,8 +17,8 @@ Reproduced with `next` 16.4.5, 16.5.0 and 16.6.0-canary.2, `react` 19.3.1, `cach
 ```sh
 npm install
 npm run build
-npm run repro               # RUNS=10 by default
-NO_DEDUPE=1 npm run repro   # same, with cross-request deduplication patched out of the build
+RUNS=12 npm run repro               # RUNS defaults to 10
+NO_DEDUPE=1 RUNS=12 npm run repro   # same, with cross-request deduplication patched out of the build
 ```
 
 `npm run repro` starts `next start` on port 3457. It forces on-demand regenerations of `/p/0` with `x-prerender-revalidate`, first alone, then while `/p/1` to `/p/9` regenerate concurrently. After each run it hashes the stored `.next/server/**/p/0.segments/_full.segment.rsc`. The copies stay in `runs/<label>/<n>/` for comparison:
@@ -26,6 +26,8 @@ NO_DEDUPE=1 npm run repro   # same, with cross-request deduplication patched out
 ```sh
 node scripts/diff-rows.mjs runs/alone/1/segments/_full.segment.rsc runs/concurrent/2/segments/_full.segment.rsc
 ```
+
+The repo pins `next` 16.4.5. To test another version, run `npm install next@16.5.0` or `npm install next@16.6.0-canary.2`, then build and run again.
 
 ## Result
 
@@ -37,7 +39,7 @@ node scripts/diff-rows.mjs runs/alone/1/segments/_full.segment.rsc runs/concurre
 | 16.5.0 | 12 × `fb63936aa169` | 9 × `cc89d8327939`, 3 × `fb63936aa169` | 12 × `fb63936aa169` |
 | 16.6.0-canary.2 | 12 × `9d710cd92643` | 11 × `f296f6aae1c0`, 1 × `9d710cd92643` | 12 × `9d710cd92643` |
 
-The two outputs have the same 247 rows. On 16.6.0-canary.2 they first differ at row 30:
+The alone and concurrent outputs hold the same 247 rows. On 16.6.0-canary.2 they first differ at row 30:
 
 ```
 alone        1f:T.header-0{display:block}…   then 1b (header), then 1d (main)
