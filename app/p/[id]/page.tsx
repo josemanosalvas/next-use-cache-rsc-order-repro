@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 
-// An async server component that does a little CPU work and returns some markup.
+// Each widget awaits, blocks for 1 ms and emits a long <style> string, which
+// React Flight writes as its own text row.
 async function AsyncWidget({ name, children }: { name: string; children?: ReactNode }) {
   for (let i = 0; i < 5; i++) await Promise.resolve();
   const until = performance.now() + 1;
@@ -50,7 +51,6 @@ async function Footer() {
   );
 }
 
-// Reads request data.
 async function Login() {
   const jar = await cookies();
   return <span>{jar.has("session") ? "logged in" : "log in"}</span>;
