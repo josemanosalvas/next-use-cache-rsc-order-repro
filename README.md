@@ -52,7 +52,7 @@ The `_tree` and `__PAGE__` segment files stayed identical in every run.
 
 With `NEXT_PRIVATE_DEBUG_CACHE=1`, the concurrent runs log `joining pending cross-request invocation` and `Resume Data Cache entry saved by joiner`. A request that fills an entry itself saves it to its Resume Data Cache through `saveToResumeDataCache`, which replays the collected chunks. A request that joins another request's fill saves `sharedCacheEntry.fork()` instead, a tee of the shared stream (`saveSharedCacheEntryToResumeDataCache` in `next/dist/server/use-cache/use-cache-wrapper.js`). The final prerender then replays the shared entries differently depending on whether this request filled or joined each one. React Flight writes rows in the order they complete, so the row order changes.
 
-`scripts/patch-build-no-dedupe.mjs` is an experiment, not a fix. It edits the built server chunk so that `"use cache"` never joins another request's fill. With it, concurrent regenerations produce exactly the output of a regeneration alone, in all three versions.
+`scripts/patch-build-no-dedupe.mjs` is an experiment, not a fix. It edits the built server chunk so that `"use cache"` never joins another request's fill. With it, concurrent regenerations produce exactly the output of a regeneration alone, in all three versions. The patch stays in `.next` until the next `npm run build`, so rebuild before you run the plain repro again.
 
 ## Expected
 
